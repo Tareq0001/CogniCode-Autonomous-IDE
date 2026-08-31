@@ -1,0 +1,6 @@
+version: '3.8'
+services:
+  agent-engine:
+    build: ./services/agent
+    ports:
+      - "8000:8000"
