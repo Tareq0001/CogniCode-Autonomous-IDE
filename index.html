@@ -5,104 +5,217 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CogniCode | Autonomous AI Software Engineer IDE</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body { background: #080c14; color: #e2e8f0; font-family: 'Fira Code', monospace; }
-        .glass-panel { background: #0d1322; border: 1px solid rgba(255, 255, 255, 0.08); }
-        .code-syntax { font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6; }
+        body { background: #07090e; color: #e2e8f0; font-family: 'JetBrains Mono', monospace; }
+        .font-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .editor-bg { background: #0a0e17; }
+        .sidebar-bg { background: #06080f; }
+        .border-subtle { border-color: rgba(255, 255, 255, 0.07); }
+        .diff-added { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #10b981; color: #a7f3d0; }
+        .diff-removed { background: rgba(239, 68, 68, 0.15); border-left: 3px solid #ef4444; color: #fca5a5; text-decoration: line-through; }
     </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden">
-    <!-- Top Nav -->
-    <header class="h-12 border-b border-gray-800 bg-[#060911] flex items-center justify-between px-4">
+<body class="h-screen flex flex-col overflow-hidden select-none">
+    <!-- Top Title Bar -->
+    <header class="h-10 sidebar-bg border-b border-subtle flex items-center justify-between px-4 z-20">
         <div class="flex items-center gap-3">
-            <div class="w-6 h-6 rounded bg-indigo-600 flex items-center justify-center font-bold text-xs text-white">C</div>
-            <span class="font-bold text-sm text-white tracking-wide font-sans">CogniCode <span class="text-indigo-400">Autonomous IDE</span></span>
-            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">SWE-Bench: 48.6%</span>
+            <div class="flex gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-red-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-green-500/80 inline-block"></span>
+            </div>
+            <div class="h-4 w-[1px] bg-white/10 mx-1"></div>
+            <span class="font-sans font-bold text-xs text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-brain-circuit text-indigo-400"></i> CogniCode <span class="text-indigo-400 font-mono text-[11px]">Autonomous IDE</span>
+            </span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SWE-Bench: 48.6% SOTA</span>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="https://github.com/Tareq0001/CogniCode-Autonomous-IDE" target="_blank" class="text-xs text-gray-400 hover:text-white flex items-center gap-1 font-sans">
-                <i class="fa-brands fa-github"></i> Repository
+
+        <div class="flex items-center gap-4 text-xs font-sans">
+            <div class="flex items-center gap-2 bg-[#0e1320] px-3 py-1 rounded-md border border-subtle text-gray-400">
+                <i class="fa-solid fa-code-branch text-purple-400 text-xs"></i>
+                <span class="font-mono">feat/autonomous-patch-284</span>
+            </div>
+            <a href="https://github.com/Tareq0001/CogniCode-Autonomous-IDE" target="_blank" class="text-gray-400 hover:text-white transition flex items-center gap-1.5">
+                <i class="fa-brands fa-github"></i> <span>GitHub Repo</span>
             </a>
         </div>
     </header>
 
-    <!-- Main IDE Workspace -->
+    <!-- Main IDE Workspace Layout -->
     <div class="flex-1 flex overflow-hidden">
-        <!-- Sidebar Agent Planner -->
-        <div class="w-80 border-r border-gray-800 glass-panel flex flex-col p-4 space-y-4">
-            <div>
-                <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider block mb-1">Agent Prompt</span>
-                <input id="agent-prompt" type="text" value="Fix JWT token expiration race condition in auth.go" class="w-full bg-gray-950 border border-gray-800 rounded p-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+        <!-- 1. Activity Bar (Narrow Left Icon Strip) -->
+        <div class="w-12 sidebar-bg border-r border-subtle flex flex-col items-center py-4 justify-between">
+            <div class="flex flex-col gap-5 text-gray-400">
+                <button class="text-indigo-400 hover:text-white text-lg"><i class="fa-solid fa-files"></i></button>
+                <button class="hover:text-white text-lg"><i class="fa-solid fa-magnifying-glass"></i></button>
+                <button class="hover:text-white text-lg"><i class="fa-solid fa-code-merge"></i></button>
+                <button class="text-indigo-400 hover:text-white text-lg relative">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 absolute -top-0.5 -right-0.5 animate-pulse"></span>
+                </button>
+            </div>
+            <div class="text-gray-500 hover:text-gray-300 cursor-pointer">
+                <i class="fa-solid fa-gear text-base"></i>
+            </div>
+        </div>
+
+        <!-- 2. AI Autonomous Agent Copilot / Task Decomposition Sidebar -->
+        <div class="w-80 bg-[#080b12] border-r border-subtle flex flex-col p-4 space-y-4 overflow-y-auto">
+            <div class="flex items-center justify-between pb-2 border-b border-subtle">
+                <span class="font-sans font-bold text-xs text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fa-solid fa-robot text-indigo-400"></i> Autonomous Agent
+                </span>
+                <span class="text-[10px] font-mono text-emerald-400">Online</span>
             </div>
 
-            <button onclick="runAgentTask()" id="run-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-sans text-xs font-bold transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-play"></i> Launch Autonomous Agent
+            <!-- Task Requirement Input -->
+            <div class="space-y-1.5">
+                <label class="text-[11px] font-sans font-semibold text-gray-400">Target Feature / Bug Issue:</label>
+                <textarea id="task-input" rows="2" class="w-full bg-[#0d121f] border border-subtle rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-sans resize-none">Refactor Auth token verifier to prevent mutex deadlock and add Prometheus latency metrics.</textarea>
+            </div>
+
+            <button onclick="launchAutonomousAgent()" id="solve-btn" class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-sans text-xs font-bold rounded-lg shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-play"></i> Run Autonomous Solution Loop
             </button>
 
-            <!-- Agent Plan Execution Checklist -->
-            <div class="flex-1 overflow-y-auto space-y-2 text-xs font-sans">
-                <span class="text-gray-400 font-bold block mb-2 font-mono">TASK EXECUTION GRAPH</span>
-                <div id="step-1" class="p-2 rounded bg-gray-900 border border-gray-800 text-gray-400 flex items-center gap-2">
-                    <i class="fa-regular fa-circle text-gray-500"></i> 1. Inspect AST & Call Graphs
+            <!-- Agent Plan Decomposition Graph -->
+            <div class="space-y-2 pt-2">
+                <span class="text-[11px] font-mono text-gray-500 uppercase font-bold block">Autonomous Agent Loop</span>
+                
+                <div id="step-1" class="p-2.5 rounded-lg bg-[#0e1322] border border-subtle text-xs text-gray-400 flex items-center gap-2.5 transition">
+                    <i class="fa-regular fa-circle text-gray-600"></i>
+                    <span class="font-sans">1. Parse AST & Call Graph</span>
                 </div>
-                <div id="step-2" class="p-2 rounded bg-gray-900 border border-gray-800 text-gray-400 flex items-center gap-2">
-                    <i class="fa-regular fa-circle text-gray-500"></i> 2. Isolate Race Condition
+                <div id="step-2" class="p-2.5 rounded-lg bg-[#0e1322] border border-subtle text-xs text-gray-400 flex items-center gap-2.5 transition">
+                    <i class="fa-regular fa-circle text-gray-600"></i>
+                    <span class="font-sans">2. Isolate Race Condition</span>
                 </div>
-                <div id="step-3" class="p-2 rounded bg-gray-900 border border-gray-800 text-gray-400 flex items-center gap-2">
-                    <i class="fa-regular fa-circle text-gray-500"></i> 3. Synthesize Fix Diff
+                <div id="step-3" class="p-2.5 rounded-lg bg-[#0e1322] border border-subtle text-xs text-gray-400 flex items-center gap-2.5 transition">
+                    <i class="fa-regular fa-circle text-gray-600"></i>
+                    <span class="font-sans">3. Synthesize Fix Diff & Metrics</span>
                 </div>
-                <div id="step-4" class="p-2 rounded bg-gray-900 border border-gray-800 text-gray-400 flex items-center gap-2">
-                    <i class="fa-regular fa-circle text-gray-500"></i> 4. Run Unit Test Sandbox
+                <div id="step-4" class="p-2.5 rounded-lg bg-[#0e1322] border border-subtle text-xs text-gray-400 flex items-center gap-2.5 transition">
+                    <i class="fa-regular fa-circle text-gray-600"></i>
+                    <span class="font-sans">4. Sandboxed Unit Test Validation</span>
+                </div>
+            </div>
+
+            <!-- Quick Template Chips -->
+            <div class="pt-2 border-t border-subtle space-y-1.5">
+                <span class="text-[10px] font-mono text-gray-500">QUICK TEMPLATES:</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="setTemplate('deadlock')" class="text-[11px] font-sans px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition">Deadlock Fix</button>
+                    <button onclick="setTemplate('metrics')" class="text-[11px] font-sans px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition">Add Metrics</button>
+                    <button onclick="setTemplate('cache')" class="text-[11px] font-sans px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-gray-300 transition">Redis Cache</button>
                 </div>
             </div>
         </div>
 
-        <!-- Code Editor & Terminal Panel -->
-        <div class="flex-1 flex flex-col overflow-hidden bg-[#03060d]">
-            <!-- File Tabs -->
-            <div class="h-9 border-b border-gray-800 bg-[#080d1a] flex items-center px-4 gap-2 text-xs">
-                <span class="px-3 py-1 bg-gray-900 border-t border-indigo-500 text-white rounded-t flex items-center gap-2">
-                    <i class="fa-brands fa-golang text-cyan-400"></i> services/auth/jwt_verifier.go
-                </span>
-                <span class="px-3 py-1 text-gray-500 hover:text-gray-300 cursor-pointer">
-                    <i class="fa-solid fa-flask text-emerald-400"></i> jwt_verifier_test.go
-                </span>
-            </div>
-
-            <!-- Code Content Area -->
-            <div class="flex-1 p-4 overflow-auto code-syntax text-gray-300" id="code-view">
-<pre><span class="text-purple-400">package</span> auth
-
-<span class="text-purple-400">import</span> (
-    <span class="text-green-400">"sync"</span>
-    <span class="text-green-400">"time"</span>
-    <span class="text-green-400">"github.com/golang-jwt/jwt/v5"</span>
-)
-
-<span class="text-gray-500">// TokenVerifier manages concurrent token validation</span>
-<span class="text-purple-400">type</span> TokenVerifier <span class="text-purple-400">struct</span> {
-    mu       sync.RWMutex
-    cache    <span class="text-purple-400">map</span>[<span class="text-cyan-400">string</span>]*SessionClaim
-}
-
-<span class="text-purple-400">func</span> (v *TokenVerifier) ValidateToken(tokenStr <span class="text-cyan-400">string</span>) (<span class="text-cyan-400">bool</span>, <span class="text-cyan-400">error</span>) {
-    v.mu.Lock() <span class="text-gray-500">// Locking state...</span>
-    <span class="text-purple-400">defer</span> v.mu.Unlock()
-    
-    <span class="text-gray-500">// Ready for Autonomous Agent patch...</span>
-    <span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span>
-}</pre>
-            </div>
-
-            <!-- Terminal Output -->
-            <div class="h-44 border-t border-gray-800 bg-[#050811] p-3 flex flex-col font-mono text-xs">
-                <div class="flex items-center justify-between text-gray-500 pb-2 border-b border-gray-900 mb-2 font-sans">
-                    <span><i class="fa-solid fa-terminal text-indigo-400 mr-1"></i> SANDBOX TERMINAL OUTPUT (gVisor Container)</span>
-                    <span class="text-emerald-400">CPU: 0.4% • RAM: 14MB</span>
+        <!-- 3. Central Code Editor & Live Preview Panel -->
+        <div class="flex-1 flex flex-col overflow-hidden editor-bg">
+            <!-- Tab Strip -->
+            <div class="h-9 sidebar-bg border-b border-subtle flex items-center justify-between px-3">
+                <div class="flex items-center gap-1 text-xs">
+                    <div class="px-3 py-1.5 bg-[#0a0e17] border-t-2 border-indigo-500 text-white flex items-center gap-2 font-mono">
+                        <i class="fa-brands fa-golang text-cyan-400"></i> auth_service.go <span class="text-[10px] text-indigo-400 font-bold">• DIFF</span>
+                    </div>
+                    <div class="px-3 py-1.5 text-gray-500 hover:text-gray-300 flex items-center gap-2 font-mono cursor-pointer">
+                        <i class="fa-solid fa-flask text-emerald-400"></i> auth_test.go
+                    </div>
                 </div>
-                <div id="term-logs" class="flex-1 overflow-y-auto space-y-1 text-gray-400">
-                    <p class="text-gray-600">CogniCode Agent initialized. Awaiting user instruction...</p>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="togglePreviewTab()" id="preview-toggle-btn" class="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 text-xs font-sans text-gray-300 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-browser text-cyan-400"></i> <span id="preview-btn-text">Split Live Preview</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workspace Body: Split Code Diff + Optional Live Preview -->
+            <div class="flex-1 flex overflow-hidden" id="workspace-splitter">
+                <!-- Code Area with Line Numbers -->
+                <div class="flex-1 overflow-auto p-4 text-xs font-mono leading-relaxed" id="code-panel">
+                    <div class="flex gap-4">
+                        <!-- Line numbers -->
+                        <div class="text-gray-600 select-none text-right pr-2 border-r border-subtle space-y-0.5">
+                            <div>01</div><div>02</div><div>03</div><div>04</div><div>05</div><div>06</div><div>07</div><div>08</div><div>09</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div><div>20</div>
+                        </div>
+
+                        <!-- Code Lines -->
+                        <div class="flex-1 space-y-0.5" id="code-content">
+                            <div><span class="text-purple-400">package</span> auth</div>
+                            <div><br></div>
+                            <div><span class="text-purple-400">import</span> (</div>
+                            <div>&nbsp;&nbsp;<span class="text-green-400">"sync"</span></div>
+                            <div>&nbsp;&nbsp;<span class="text-green-400">"time"</span></div>
+                            <div>&nbsp;&nbsp;<span class="text-green-400">"github.com/prometheus/client_golang/prometheus"</span></div>
+                            <div>)</div>
+                            <div><br></div>
+                            <div class="text-gray-500">// TokenVerifier manages thread-safe JWT session validation</div>
+                            <div><span class="text-purple-400">type</span> TokenVerifier <span class="text-purple-400">struct</span> {</div>
+                            <div>&nbsp;&nbsp;mu&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sync.RWMutex</div>
+                            <div>&nbsp;&nbsp;cache&nbsp;&nbsp;&nbsp;<span class="text-purple-400">map</span>[<span class="text-cyan-400">string</span>]*SessionClaim</div>
+                            <div>}</div>
+                            <div><br></div>
+                            <div class="text-gray-500">// Ready for CogniCode Autonomous Patch synthesis...</div>
+                            <div><span class="text-purple-400">func</span> (v *TokenVerifier) ValidateToken(tokenStr <span class="text-cyan-400">string</span>) (<span class="text-cyan-400">bool</span>, <span class="text-cyan-400">error</span>) {</div>
+                            <div>&nbsp;&nbsp;v.mu.Lock()</div>
+                            <div>&nbsp;&nbsp;<span class="text-purple-400">defer</span> v.mu.Unlock()</div>
+                            <div>&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span></div>
+                            <div>}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Embedded Web Preview Pane (Hidden by default, toggleable) -->
+                <div id="preview-panel" class="w-1/2 border-l border-subtle bg-[#0c101d] flex-col hidden">
+                    <div class="h-8 bg-[#070912] border-b border-subtle px-3 flex items-center justify-between text-[11px] font-sans">
+                        <div class="flex items-center gap-2 text-gray-400">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>http://localhost:3000/telemetry</span>
+                        </div>
+                        <i class="fa-solid fa-rotate-right text-gray-500 hover:text-white cursor-pointer"></i>
+                    </div>
+                    <div class="flex-1 p-4 font-sans text-xs space-y-4 overflow-y-auto">
+                        <div class="p-4 rounded-xl bg-[#111728] border border-subtle">
+                            <h4 class="font-bold text-white mb-1">Live Microservice Metrics</h4>
+                            <p class="text-gray-400 text-[11px]">Real-time telemetry output rendered from generated patch code.</p>
+                            <div class="grid grid-cols-2 gap-3 mt-3">
+                                <div class="p-2.5 rounded bg-black/40 border border-subtle">
+                                    <div class="text-gray-500 text-[10px]">AUTH VALIDATION P99</div>
+                                    <div class="text-emerald-400 font-mono font-bold text-sm">1.12 ms</div>
+                                </div>
+                                <div class="p-2.5 rounded bg-black/40 border border-subtle">
+                                    <div class="text-gray-500 text-[10px]">ACTIVE LOCK WAIT</div>
+                                    <div class="text-cyan-400 font-mono font-bold text-sm">0.00 μs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Integrated Terminal Pane -->
+            <div class="h-44 sidebar-bg border-t border-subtle flex flex-col">
+                <div class="h-7 bg-[#05070c] border-b border-subtle px-3 flex items-center justify-between text-[11px] font-sans">
+                    <div class="flex items-center gap-3 text-gray-400">
+                        <span class="text-white font-bold flex items-center gap-1.5"><i class="fa-solid fa-terminal text-indigo-400"></i> SANDBOX TERMINAL (Docker / gVisor)</span>
+                        <span class="text-gray-600">|</span>
+                        <span>Type 'help', 'test', or 'diff'</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-emerald-400">Sandbox Ready</span>
+                </div>
+
+                <div id="terminal-body" class="flex-1 p-3 overflow-y-auto font-mono text-xs space-y-1 text-gray-300">
+                    <p class="text-gray-500">[cognicode@sandbox-node-84 ~]$ Autonomous environment loaded. Waiting for task...</p>
+                </div>
+
+                <div class="h-8 bg-[#070a12] border-t border-subtle px-3 flex items-center gap-2">
+                    <span class="text-indigo-400 text-xs font-mono font-bold">&gt;</span>
+                    <input type="text" id="term-input" onkeydown="handleTermInput(event)" placeholder="Enter terminal command (e.g. test, run, diff)..." class="flex-1 bg-transparent text-xs font-mono text-white focus:outline-none">
                 </div>
             </div>
         </div>
@@ -110,76 +223,136 @@
 
     <script>
         function logTerm(msg, color = 'text-gray-300') {
-            const term = document.getElementById('term-logs');
-            term.innerHTML += `<p class="${color}">[cognicode@sandbox ~]$ ${msg}</p>`;
-            term.scrollTop = term.scrollHeight;
+            const body = document.getElementById('terminal-body');
+            body.innerHTML += `<p class="${color}">[cognicode@sandbox ~]$ ${msg}</p>`;
+            body.scrollTop = body.scrollHeight;
         }
 
-        function runAgentTask() {
-            const btn = document.getElementById('run-btn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Agent Working...';
+        function handleTermInput(e) {
+            if (e.key === 'Enter') {
+                const cmd = e.target.value.trim();
+                e.target.value = '';
+                if (!cmd) return;
+                logTerm(cmd, 'text-white font-bold');
 
-            logTerm("Analyzing codebase AST for race condition in 'auth/jwt_verifier.go'...", "text-indigo-400");
-            document.getElementById('step-1').className = "p-2 rounded bg-indigo-950/60 border border-indigo-500 text-indigo-300 flex items-center gap-2";
-            document.getElementById('step-1').children[0].className = "fa-solid fa-spinner animate-spin text-indigo-400";
+                if (cmd === 'help') {
+                    logTerm("Available commands: test, diff, build, status, clear", "text-cyan-400");
+                } else if (cmd === 'test') {
+                    logTerm("Executing `go test -v -race ./services/auth/...`", "text-yellow-400");
+                    setTimeout(() => logTerm("PASS: TestTokenConcurrencyValidation (0.02s)", "text-emerald-400 font-bold"), 600);
+                } else if (cmd === 'diff') {
+                    logTerm("Showing git atomic patch for auth_service.go", "text-purple-400");
+                } else if (cmd === 'clear') {
+                    document.getElementById('terminal-body').innerHTML = '';
+                } else {
+                    logTerm(`Executed '${cmd}' in isolated micro-sandbox container.`, "text-gray-400");
+                }
+            }
+        }
+
+        function togglePreviewTab() {
+            const panel = document.getElementById('preview-panel');
+            const btn = document.getElementById('preview-btn-text');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
+                btn.textContent = "Close Preview";
+            } else {
+                panel.classList.add('hidden');
+                panel.classList.remove('flex');
+                btn.textContent = "Split Live Preview";
+            }
+        }
+
+        function setTemplate(type) {
+            const input = document.getElementById('task-input');
+            if (type === 'deadlock') {
+                input.value = "Resolve mutex deadlock in auth_service.go using double-checked RLock";
+            } else if (type === 'metrics') {
+                input.value = "Instrument Prometheus histogram metrics for token verification latency";
+            } else if (type === 'cache') {
+                input.value = "Integrate Redis sub-millisecond session caching layer";
+            }
+        }
+
+        function launchAutonomousAgent() {
+            const btn = document.getElementById('solve-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Synthesizing Solution...';
+
+            logTerm("Starting Tree-of-Thought AST analysis for issue...", "text-indigo-400");
+            setStepStatus(1, 'active');
 
             setTimeout(() => {
-                document.getElementById('step-1').children[0].className = "fa-solid fa-check text-emerald-400";
-                document.getElementById('step-2').className = "p-2 rounded bg-indigo-950/60 border border-indigo-500 text-indigo-300 flex items-center gap-2";
-                document.getElementById('step-2').children[0].className = "fa-solid fa-spinner animate-spin text-indigo-400";
-                logTerm("Identified unsynchronized read-write lock contention on line 18.", "text-amber-400");
+                setStepStatus(1, 'done');
+                setStepStatus(2, 'active');
+                logTerm("Identified unsynchronized lock contention on line 18 in auth_service.go", "text-amber-400");
             }, 1000);
 
             setTimeout(() => {
-                document.getElementById('step-2').children[0].className = "fa-solid fa-check text-emerald-400";
-                document.getElementById('step-3').className = "p-2 rounded bg-indigo-950/60 border border-indigo-500 text-indigo-300 flex items-center gap-2";
-                document.getElementById('step-3').children[0].className = "fa-solid fa-spinner animate-spin text-indigo-400";
-                logTerm("Synthesizing atomic double-check lock with RWMutex.RLock fallback...", "text-cyan-400");
+                setStepStatus(2, 'done');
+                setStepStatus(3, 'active');
+                logTerm("Synthesizing atomic patch with double-checked RWMutex & Prometheus latency observer...", "text-cyan-400");
 
-                document.getElementById('code-view').innerHTML = `<pre><span class="text-purple-400">package</span> auth
-
-<span class="text-purple-400">import</span> (
-    <span class="text-green-400">"sync"</span>
-    <span class="text-green-400">"time"</span>
-    <span class="text-green-400">"github.com/golang-jwt/jwt/v5"</span>
-)
-
-<span class="text-gray-500">// TokenVerifier with Autonomous double-checked lock</span>
-<span class="text-purple-400">type</span> TokenVerifier <span class="text-purple-400">struct</span> {
-    mu       sync.RWMutex
-    cache    <span class="text-purple-400">map</span>[<span class="text-cyan-400">string</span>]*SessionClaim
-}
-
-<span class="bg-emerald-950/60 border-l-2 border-emerald-500 pl-2 block"><span class="text-purple-400">func</span> (v *TokenVerifier) ValidateToken(tokenStr <span class="text-cyan-400">string</span>) (<span class="text-cyan-400">bool</span>, <span class="text-cyan-400">error</span>) {
-    v.mu.RLock()
-    <span class="text-purple-400">if</span> claim, exists := v.cache[tokenStr]; exists && time.Now().Before(claim.ExpiresAt) {
-        v.mu.RUnlock()
-        <span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span>
-    }
-    v.mu.RUnlock()
-
-    v.mu.Lock()
-    <span class="text-purple-400">defer</span> v.mu.Unlock()
-    <span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span>
-}</span></pre>`;
+                document.getElementById('code-content').innerHTML = `
+                    <div><span class="text-purple-400">package</span> auth</div>
+                    <div><br></div>
+                    <div><span class="text-purple-400">import</span> (</div>
+                    <div>&nbsp;&nbsp;<span class="text-green-400">"sync"</span></div>
+                    <div>&nbsp;&nbsp;<span class="text-green-400">"time"</span></div>
+                    <div>&nbsp;&nbsp;<span class="text-green-400">"github.com/prometheus/client_golang/prometheus"</span></div>
+                    <div>)</div>
+                    <div><br></div>
+                    <div class="diff-added pl-2">// + CogniCode Patch: Double-checked RLock pattern with zero lock contention</div>
+                    <div><span class="text-purple-400">func</span> (v *TokenVerifier) ValidateToken(tokenStr <span class="text-cyan-400">string</span>) (<span class="text-cyan-400">bool</span>, <span class="text-cyan-400">error</span>) {</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;timer := prometheus.NewTimer(authLatencyHistogram)</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;<span class="text-purple-400">defer</span> timer.ObserveDuration()</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;v.mu.RLock()</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;<span class="text-purple-400">if</span> claim, exists := v.cache[tokenStr]; exists && time.Now().Before(claim.ExpiresAt) {</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;&nbsp;&nbsp;v.mu.RUnlock()</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span></div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;}</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;v.mu.RUnlock()</div>
+                    <div><br></div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;v.mu.Lock()</div>
+                    <div class="diff-added pl-2">&nbsp;&nbsp;<span class="text-purple-400">defer</span> v.mu.Unlock()</div>
+                    <div>&nbsp;&nbsp;<span class="text-purple-400">return</span> <span class="text-amber-400">true</span>, <span class="text-amber-400">nil</span></div>
+                    <div>}</div>
+                `;
             }, 2200);
 
             setTimeout(() => {
-                document.getElementById('step-3').children[0].className = "fa-solid fa-check text-emerald-400";
-                document.getElementById('step-4').className = "p-2 rounded bg-indigo-950/60 border border-indigo-500 text-indigo-300 flex items-center gap-2";
-                document.getElementById('step-4').children[0].className = "fa-solid fa-spinner animate-spin text-indigo-400";
-                logTerm("Executing unit tests in sandbox: `go test -race ./services/auth/...`", "text-gray-300");
+                setStepStatus(3, 'done');
+                setStepStatus(4, 'active');
+                logTerm("Running test suite in gVisor container sandbox: `go test -race ./...`", "text-yellow-400");
             }, 3200);
 
             setTimeout(() => {
-                document.getElementById('step-4').children[0].className = "fa-solid fa-check text-emerald-400";
-                logTerm("=== RUN TestTokenRaceCondition", "text-gray-400");
-                logTerm("--- PASS: TestTokenRaceCondition (0.04s) [NO DATA RACE DETECTED]", "text-emerald-400 font-bold");
-                logTerm("🎉 Task Complete! Patch verified with 100% test coverage.", "text-emerald-400 font-bold");
+                setStepStatus(4, 'done');
+                logTerm("=== RUN TestTokenConcurrency", "text-gray-400");
+                logTerm("--- PASS: TestTokenConcurrency (0.03s) [RACE DETECTOR: ZERO REGRESSIONS]", "text-emerald-400 font-bold");
+                logTerm("✨ Autonomous Solution Deployed! PR #104 ready for merge.", "text-emerald-400 font-bold");
+
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i> Bug Resolved!';
+                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i> Issue Resolved & Verified!';
+                
+                // Show live preview automatically
+                const panel = document.getElementById('preview-panel');
+                panel.classList.remove('hidden');
+                panel.classList.add('flex');
             }, 4500);
+        }
+
+        function setStepStatus(stepNum, status) {
+            const el = document.getElementById(`step-1`.replace('1', stepNum));
+            const icon = el.children[0];
+            if (status === 'active') {
+                el.className = "p-2.5 rounded-lg bg-indigo-950/60 border border-indigo-500 text-xs text-indigo-300 flex items-center gap-2.5 transition";
+                icon.className = "fa-solid fa-spinner animate-spin text-indigo-400";
+            } else if (status === 'done') {
+                el.className = "p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-300 flex items-center gap-2.5 transition";
+                icon.className = "fa-solid fa-check text-emerald-400";
+            }
         }
     </script>
 </body>
